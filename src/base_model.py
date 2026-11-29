@@ -5,7 +5,7 @@ class BaseModel:
     """Kelas induk semua model from scratch: fit, predict, save, load."""
     def fit(self, X, y):
         raise NotImplementedError("fit() belum dibuat di kelas model ini")
-
+        
     def predict(self, X):
         raise NotImplementedError("predict() belum dibuat di kelas model ini")
 
