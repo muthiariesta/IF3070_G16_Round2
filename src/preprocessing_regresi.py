@@ -9,6 +9,7 @@ KOLOM_KIPER = ['kiper_menyelam', 'kiper_menangkap', 'kiper_menendang',
                'kiper_posisi', 'kiper_refleks']
 
 
+# Data Errors
 class FixDataErrors:
     def __init__(self, batas_kiper=40):
         self.batas_kiper = batas_kiper
@@ -21,14 +22,14 @@ class FixDataErrors:
         df['level_liga'] = df['level_liga'].round().clip(1, 4)
 
         for col in ['gaji', 'nilai_pasar']:
-            df[col] = df[col].mask(df[col] == 0)
+            df[col] = df[col].mask(df[col] == 0)  # 0 -> NaN
 
-        rata_kiper = df[KOLOM_KIPER].mean(axis=1)
+        rata_kiper = df[KOLOM_KIPER].mean(axis=1)  # rata-rata atribut kiper per pemain
         tebak_kiper = df['posisi_utama'].isna() & (rata_kiper > self.batas_kiper)
         df.loc[tebak_kiper, 'posisi_utama'] = 'Kiper'
         return df
 
-
+# Log Transform
 class LogTransform:
     def __init__(self, columns=KOLOM_UANG):
         self.columns = columns
@@ -42,7 +43,7 @@ class LogTransform:
             df[col] = np.log1p(df[col])
         return df
 
-
+# Missing Values Imputer
 class MissingImputer:
     def fit(self, df):
         numerik = [c for c in df.columns if c not in KATEGORIKAL]
@@ -72,7 +73,7 @@ class MissingImputer:
             df[col] = df[col].fillna('Unknown')
         return df
 
-
+# Encoding
 class OneHotEncoder:
     def __init__(self, columns=KATEGORIKAL):
         self.columns = columns
@@ -88,32 +89,34 @@ class OneHotEncoder:
                 df[f'{col}_{kat}'] = (df[col] == kat).astype(int)
         return df.drop(columns=self.columns)
 
-
+# Interaksi Posisi
 class PositionInteraction:
     def fit(self, df):
         self.kolom_posisi = [c for c in df.columns if c.startswith('posisi_utama_')]
-        self.kolom_dasar = [c for c in df.columns if c not in self.kolom_posisi]
+        kolom_lain = [c for c in df.columns if c not in self.kolom_posisi]
+        self.kolom_biner = [c for c in kolom_lain if set(df[c].unique()) <= {0, 1}]
+        self.kolom_dasar = [c for c in kolom_lain if c not in self.kolom_biner]
 
         self.statistik = {}
         for pos in self.kolom_posisi:
             data_pos = df.loc[df[pos] == 1, self.kolom_dasar]
             rata = data_pos.mean()
-            std = data_pos.std().replace(0, 1).fillna(1)
+            std = data_pos.std().replace(0, 1).fillna(1)  # cegah pembagian dengan 0
             self.statistik[pos] = (rata, std)
         return self
 
     def transform(self, df):
-        bagian = [df[self.kolom_posisi].astype(float)]
+        bagian = [df[self.kolom_posisi].astype(float), df[self.kolom_biner].astype(float)]
         for pos in self.kolom_posisi:
             rata, std = self.statistik[pos]
             z = (df[self.kolom_dasar] - rata) / std
-            z = z.mul(df[pos], axis=0)
+            z = z.mul(df[pos], axis=0)  # nol-kan pemain yang bukan posisi ini
             nama_posisi = pos.replace('posisi_utama_', '')
             z.columns = [f'{c}__{nama_posisi}' for c in self.kolom_dasar]
             bagian.append(z)
         return pd.concat(bagian, axis=1)
 
-
+# Feature Scaling
 class Standardizer:
     def fit(self, df):
         self.mean = df.mean()
