@@ -1,21 +1,9 @@
-"""Feature selection dan dimensionality reduction untuk data regresi (A3).
-
-Semua kelas memakai pola yang sama dengan pipeline.py:
-fit() belajar HANYA dari data train, transform() menerapkannya ke train/validasi/test.
-Bedanya, selector butuh target y saat fit, jadi dipanggil setelah pipeline preprocessing.
-"""
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import Lasso
 
 
 class CorrelationFilter:
-    """Buang fitur yang hampir kembar dengan fitur lain (|r| > threshold).
-
-    Fitur diurutkan dari korelasi absolut terbesar dengan target. Sebuah fitur dipertahankan
-    hanya jika korelasinya dengan semua fitur yang sudah dipertahankan <= threshold.
-    Jadi dari setiap pasangan kembar, yang lebih berhubungan dengan target yang tersisa.
-    """
     def __init__(self, threshold=0.95):
         self.threshold = threshold
 
@@ -38,16 +26,6 @@ class CorrelationFilter:
 
 
 class LassoSelector:
-    """Pilih fitur yang koefisien Lasso-nya tidak nol (embedded feature selection).
-
-    Lasso (regresi linear + penalti L1) mendorong koefisien fitur yang tidak berguna menjadi
-    tepat 0. Jika alpha tidak diberikan, alpha dipilih dengan k-fold cross validation pada
-    data train saja (metrik RMSE regresi linear yang dilatih ulang pada fitur terpilih).
-
-    Referensi: R. Tibshirani, "Regression Shrinkage and Selection via the Lasso,"
-    J. Royal Statistical Society B, 58(1), 1996; scikit-learn Lasso
-    (https://scikit-learn.org/stable/modules/linear_model.html#lasso).
-    """
     def __init__(self, alpha=None, alphas=(0.003, 0.01, 0.03), cv=5, seed=42, max_iter=5000):
         self.alpha = alpha
         self.alphas = alphas
@@ -85,12 +63,6 @@ class LassoSelector:
 
 
 class PCA:
-    """Principal Component Analysis dengan NumPy (SVD dari data yang sudah dipusatkan).
-
-    n_components bisa berupa jumlah komponen (int) atau proporsi variansi yang ingin
-    dipertahankan (float 0-1, misalnya 0.95).
-    Referensi: I. T. Jolliffe, Principal Component Analysis, 2nd ed., Springer, 2002.
-    """
     def __init__(self, n_components=0.95):
         self.n_components = n_components
 
@@ -119,15 +91,8 @@ class PCA:
 
 
 def evaluasi_cepat(X_train, y_train, X_val, y_val):
-    """Model pembanding sederhana: regresi linear least squares (NumPy) untuk menilai fitur.
-
-    Hanya dipakai untuk membandingkan pilihan fitur, bukan model akhir (model akhir adalah
-    Linear Regression from scratch di notebook).
-    """
     A = np.c_[np.ones(len(X_train)), np.asarray(X_train, dtype=float)]
     B = np.c_[np.ones(len(X_val)), np.asarray(X_val, dtype=float)]
-    # errstate: NumPy 2.0 di macOS (Accelerate) kadang memberi RuntimeWarning palsu saat
-    # perkalian matriks walaupun hasilnya benar
     with np.errstate(divide='ignore', over='ignore', invalid='ignore'):
         w, *_ = np.linalg.lstsq(A, np.asarray(y_train, dtype=float), rcond=None)
         pred = B @ w
