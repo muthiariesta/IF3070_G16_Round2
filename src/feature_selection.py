@@ -2,6 +2,11 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import Lasso
 
+# Referensi: E. Ferdian, "Data Preparation," IF3170 Inteligensi Artifisial, 2026 (feature selection & PCA);
+# R. Tibshirani, "Regression Shrinkage and Selection via the Lasso," J. R. Stat. Soc. B, 1996;
+# I. T. Jolliffe, Principal Component Analysis, 2nd ed., Springer, 2002;
+# scikit-learn Lasso, https://scikit-learn.org/stable/modules/linear_model.html#lasso
+
 
 class CorrelationFilter:
     def __init__(self, threshold=0.95):
