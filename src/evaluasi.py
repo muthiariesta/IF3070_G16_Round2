@@ -11,6 +11,9 @@ def buat_fold(n_data, jumlah_fold=5, seed=42):
     rng.shuffle(nomor)
     return np.array_split(nomor, jumlah_fold)
 
+# Catatan pemakaian: seed di sini dipakai untuk mengacak pembagian fold, bukan
+# untuk model. Parameter model dikirim lewat **params, sehingga 'seed' tidak
+# boleh ikut dimasukkan ke sana agar tidak bentrok dengan argumen ini.
 def cross_validate(model_class, X, y, metric, jumlah_fold=5, seed=42, **params):
     X = np.array(X)
     y = np.array(y)
