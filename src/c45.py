@@ -310,3 +310,83 @@ class C45(BaseModel):
             node.anak = None
             return salah_jika_daun
         return salah_subtree
+
+    def gambar_pohon(self, nama_fitur=None, top_n=3, nama_kelas=None, ukuran=None, simpan_ke=None):
+        import matplotlib.pyplot as plt
+
+        if nama_fitur is None:
+            nama_fitur = [f'fitur_{j}' for j in range(self.n_features_)]
+        if nama_kelas is None:
+            nama_kelas = [str(k) for k in self.classes_]
+
+        posisi = {}
+        urutan_daun = [0]
+        terdalam = [0]
+
+        def anak_dari(node):
+            if node.feature is None:
+                return []
+            if node.anak is not None:
+                hasil = []
+                for kode in node.anak:
+                    hasil.append((self.kategori_[node.feature][int(kode)], node.anak[kode]))
+                return hasil
+            return [('ya', node.kiri), ('tidak', node.kanan)]
+
+        def atur_posisi(node, kedalaman):
+            anak = anak_dari(node) if kedalaman < top_n else []
+            if len(anak) == 0:
+                x = urutan_daun[0]
+                urutan_daun[0] = urutan_daun[0] + 1
+            else:
+                xs = []
+                for _, a in anak:
+                    xs.append(atur_posisi(a, kedalaman + 1))
+                x = (xs[0] + xs[-1]) / 2
+            posisi[id(node)] = (x, -kedalaman)
+            terdalam[0] = max(terdalam[0], kedalaman)
+            return x
+
+        atur_posisi(self.root_, 0)
+        lebar = max(urutan_daun[0], 1)
+        if ukuran is None:
+            ukuran = (max(8, lebar * 2.2), max(4, (terdalam[0] + 1) * 1.8))
+
+        fig, ax = plt.subplots(figsize=ukuran)
+
+        def teks_node(node, kedalaman):
+            jumlah = ', '.join(f'{v:.0f}' for v in node.dist)
+            kelas = nama_kelas[int(np.argmax(node.dist))]
+            if node.feature is None:
+                return f'{kelas}\n[{jumlah}]'
+            if kedalaman >= top_n:
+                return f'... ({kelas})\n[{jumlah}]'
+            if node.anak is not None:
+                return f'{nama_fitur[node.feature]}\n[{jumlah}]'
+            batas = np.format_float_positional(node.threshold, precision=4, fractional=False, trim='-')
+            return f'{nama_fitur[node.feature]} <= {batas}\n[{jumlah}]'
+
+        def gambar(node, kedalaman):
+            x, y = posisi[id(node)]
+            proporsi = node.dist / node.dist.sum()
+            warna = plt.cm.coolwarm(proporsi[-1])
+            ax.text(x, y, teks_node(node, kedalaman), ha='center', va='center', fontsize=8,
+                    bbox=dict(boxstyle='round,pad=0.4', facecolor=warna, edgecolor='gray', alpha=0.9))
+            if kedalaman >= top_n:
+                return
+            for label, a in anak_dari(node):
+                xa, ya = posisi[id(a)]
+                ax.plot([x, xa], [y - 0.25, ya + 0.25], color='gray', lw=1, zorder=0)
+                ax.text((x + xa) / 2, (y + ya) / 2, label, fontsize=7, ha='center', va='center',
+                        bbox=dict(boxstyle='round,pad=0.15', facecolor='white', edgecolor='none'))
+                gambar(a, kedalaman + 1)
+
+        gambar(self.root_, 0)
+        ax.set_xlim(-1, lebar)
+        ax.set_ylim(-terdalam[0] - 0.6, 0.6)
+        ax.axis('off')
+        ax.set_title(f'Pohon C4.5 ({top_n} tingkat teratas, isi node = [{", ".join(nama_kelas)}])')
+        plt.tight_layout()
+        if simpan_ke is not None:
+            plt.savefig(simpan_ke, dpi=120)
+        plt.show()
