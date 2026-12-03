@@ -1,3 +1,5 @@
+import warnings
+
 import pandas as pd
 
 from pipeline import Pipeline
@@ -21,7 +23,11 @@ class BinningOneHot:
         return self.diskretisasi.transform(df[self.kolom_kontinu]).add_suffix('_bin')
 
     def transform(self, df):
-        return pd.concat([df, self.encoder.transform(self._kelompok(df))], axis=1)
+        # OneHotEncoder menambah kolom satu per satu sehingga pandas memberi PerformanceWarning;
+        # hasilnya tetap benar, jadi peringatan tersebut tidak ditampilkan
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', pd.errors.PerformanceWarning)
+            return pd.concat([df, self.encoder.transform(self._kelompok(df))], axis=1)
 
 
 def buat_pipeline_logreg(jumlah_bin=10):
