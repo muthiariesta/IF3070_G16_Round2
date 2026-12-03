@@ -36,6 +36,7 @@ class MissingImputer:
         return df.fillna(self.median)
 
 
+# log untuk fitur miring: Kuhn & Johnson (2013), Applied Predictive Modeling, bab 3.2
 class LogMiring:
     def __init__(self, batas_skew=2):
         self.batas_skew = batas_skew
@@ -52,6 +53,7 @@ class LogMiring:
         return df
 
 
+# equal-frequency binning: Han, Kamber & Pei (2012), Data Mining: Concepts and Techniques, bab 3
 class Diskretisasi:
     def __init__(self, jumlah_bin=5):
         self.jumlah_bin = jumlah_bin
