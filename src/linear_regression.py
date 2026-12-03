@@ -15,6 +15,8 @@ class LinearRegression(BaseModel):
         self.seed = seed
         self.verbose = verbose
 
+    # I. Goodfellow, Y. Bengio, A. Courville, Deep Learning, MIT Press, 2016, Bab 7.1.1–7.1.2,
+    # https://www.deeplearningbook.org
     def _gradien_penalti(self):
         if self.penalty == 'l2':
             return self.lam * self.w
@@ -67,6 +69,8 @@ class LinearRegression(BaseModel):
                 print(f"epoch {epoch + 1}: loss = {self.loss_history[-1]:.4f}")
         return self
 
+    # G. James et al., An Introduction to Statistical Learning, 2nd ed., Springer, 2021
+    # Goodfellow et al., Deep Learning, MIT Press, 2016
     def _fit_normal_equation(self, X, y):
         n, d = X.shape
         X_bias = np.c_[np.ones(n), X]
