@@ -2,7 +2,7 @@ import numpy as np
 
 from base_model import BaseModel
 
-# Laplace smoothing: Manning dkk. (2008), Introduction to Information Retrieval, bab 13.2
+# Laplace smoothing dan hitung dalam log: Manning dkk. (2008), Introduction to Information Retrieval, bab 13.2
 
 class NaiveBayes(BaseModel):
     def __init__(self, alpha=1.0):
@@ -17,7 +17,7 @@ class NaiveBayes(BaseModel):
         self.log_lik = []
         for j in range(X.shape[1]):
             nilai = np.unique(X[:, j])
-            k = len(nilai) + 1  
+            k = len(nilai) + 1
             tabel = {}
             for c in self.kelas:
                 kolom = X[y == c, j]
