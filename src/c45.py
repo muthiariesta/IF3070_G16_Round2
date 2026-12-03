@@ -1,6 +1,11 @@
 import numpy as np
 from base_model import BaseModel
 
+# Referensi:
+# [1] IF3070 Dasar Inteligensi Artifisial 2026/2027, Materi 10: Decision Tree Learning.
+# [2] Provost, F., & Domingos, P. (2003). Tree induction for probability-based ranking. Machine Learning, 52(3), 199-215.
+# [3] Quinlan, J. R. (1987). Simplifying decision trees. International Journal of Man-Machine Studies, 27(3), 221-234.
+
 def entropy(counts):
     total = counts.sum()
     if total == 0:
