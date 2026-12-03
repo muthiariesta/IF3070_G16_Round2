@@ -30,6 +30,8 @@ class FixDataErrors:
         return df
 
 # Log Transform
+# G. James et al., An Introduction to Statistical Learning, 2nd ed., Springer, 2021
+# NumPy log1p, https://numpy.org/doc/stable/reference/generated/numpy.log1p.html
 class LogTransform:
     def __init__(self, columns=KOLOM_UANG):
         self.columns = columns
@@ -44,6 +46,8 @@ class LogTransform:
         return df
 
 # Missing Values Imputer
+# S. van Buuren, Flexible Imputation of Missing Data, 2nd ed., CRC Press, 2018, Bab 1.3;
+# scikit-learn MissingIndicator, https://scikit-learn.org
 class MissingImputer:
     def fit(self, df):
         numerik = [c for c in df.columns if c not in KATEGORIKAL]
